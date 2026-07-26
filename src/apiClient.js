@@ -1,9 +1,10 @@
 import axios from 'axios';
 
 // Get backend URL
-const BACKEND_URL = import.meta.env.PROD 
+// Default to the main branch deployment if VITE_API_URL is not set
+const BACKEND_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD 
   ? 'https://rams-kgmh.onrender.com' 
-  : 'http://localhost:8000';
+  : 'http://localhost:8000');
 
 export const apiClient = axios.create({
   baseURL: BACKEND_URL,
