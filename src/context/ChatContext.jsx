@@ -98,10 +98,12 @@ export function ChatProvider({ children }) {
     // API call to the backend
     setIsTyping(true);
     let botContent = "Sorry, I couldn't connect to the backend.";
+    let botSources = [];
     
     try {
       const response = await apiClient.post('/ask', { query: text });
       botContent = response.data.answer || "No answer provided.";
+      botSources = response.data.sources || [];
     } catch (error) {
       console.error("API error:", error);
       botContent = error.response?.data?.detail || "Error connecting to the backend API.";
@@ -111,6 +113,7 @@ export function ChatProvider({ children }) {
       id: (Date.now() + 1).toString(),
       role: 'bot',
       content: botContent,
+      sources: botSources,
       timestamp: new Date().toISOString(),
     };
 

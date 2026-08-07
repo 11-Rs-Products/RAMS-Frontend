@@ -125,6 +125,97 @@
   box-shadow: 0 4px 12px rgba(218, 27, 96, 0.15);
 }
 
+/* Sources Accordion */
+.chat-bubble-sources {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  overflow: hidden;
+}
+
+.sources-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.sources-toggle:hover {
+  color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.sources-toggle.open {
+  color: var(--color-accent);
+}
+
+.sources-chevron {
+  margin-left: auto;
+  transition: transform 0.25s ease;
+}
+
+.sources-toggle.open .sources-chevron {
+  transform: rotate(180deg);
+}
+
+.sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 10px;
+  overflow: hidden;
+}
+
+.source-item {
+  padding: 5px 0;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.source-item::before {
+  content: '•';
+  color: var(--color-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.source-item a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-item a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.source-item span {
+  color: var(--color-text-muted);
+}
+
+/* When sources are present, reduce bottom padding on the text bubble */
+.chat-bubble-bot .chat-bubble-text.has-sources {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-bottom: 0;
+}
+
 /* Bot Actions Row */
 .chat-bubble-actions {
   display: flex;

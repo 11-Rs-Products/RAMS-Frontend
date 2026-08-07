@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   RiRobot2Fill, RiUser3Fill, RiFileCopyLine,
   RiVolumeUpLine, RiThumbUpLine, RiThumbUpFill,
-  RiRefreshLine
+  RiRefreshLine, RiBookOpenLine, RiArrowDownSLine
 } from 'react-icons/ri';
 import './ChatBubble.css';
 
@@ -19,6 +19,9 @@ export default function ChatBubble({ message }) {
   const [isPlayingSpeech, setIsPlayingSpeech] = useState(false);
   const [copied, setCopied] = useState(false);
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+
+  const sources = message.sources || [];
 
   // Clean text by stripping markdown symbols so Speech API index aligns
   const cleanText = message.content
@@ -103,9 +106,45 @@ export default function ChatBubble({ message }) {
           <span className="chat-bubble-time">{time}</span>
         </div>
         <div className="chat-bubble-text-wrapper">
-          <div className="chat-bubble-text">
+          <div className={`chat-bubble-text ${isBot && sources.length > 0 ? 'has-sources' : ''}`}>
             {renderBubbleText()}
           </div>
+
+          {isBot && sources.length > 0 && (
+            <div className="chat-bubble-sources">
+              <button
+                className={`sources-toggle ${sourcesOpen ? 'open' : ''}`}
+                onClick={() => setSourcesOpen(!sourcesOpen)}
+              >
+                <RiBookOpenLine size={13} />
+                <span>{sources.length} Source{sources.length !== 1 ? 's' : ''}</span>
+                <RiArrowDownSLine size={14} className="sources-chevron" />
+              </button>
+              <AnimatePresence>
+                {sourcesOpen && (
+                  <motion.ul
+                    className="sources-list"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: 'easeInOut' }}
+                  >
+                    {sources.map((src, i) => (
+                      <li key={src.doc_id || i} className="source-item">
+                        {src.url ? (
+                          <a href={src.url} target="_blank" rel="noopener noreferrer">
+                            {src.title}
+                          </a>
+                        ) : (
+                          <span>{src.title}</span>
+                        )}
+                      </li>
+                    ))}
+                  </motion.ul>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
           
           {isBot && (
             <div className="chat-bubble-actions">
