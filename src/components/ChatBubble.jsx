@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ReactMarkdown from 'react-markdown';
 import {
   RiRobot2Fill, RiUser3Fill, RiFileCopyLine,
   RiVolumeUpLine, RiThumbUpLine, RiThumbUpFill,
@@ -69,25 +70,29 @@ export default function ChatBubble({ message }) {
 
   // Render the text, highlighting up to the currently spoken word
   const renderBubbleText = () => {
-    if (!isPlayingSpeech) {
-      return message.content;
+    // During speech playback, use karaoke-style plain text highlighting
+    if (isPlayingSpeech) {
+      let nextSpace = cleanText.indexOf(' ', currentCharIndex);
+      if (nextSpace === -1) nextSpace = cleanText.length;
+
+      const spoken = cleanText.substring(0, currentCharIndex);
+      const current = cleanText.substring(currentCharIndex, nextSpace);
+      const unspoken = cleanText.substring(nextSpace);
+
+      return (
+        <span className="karaoke-speech-container">
+          <span className="speech-spoken">{spoken}</span>
+          <span className="speech-current">{current}</span>
+          <span className="speech-unspoken">{unspoken}</span>
+        </span>
+      );
     }
 
-    // Find the end of the current word
-    let nextSpace = cleanText.indexOf(' ', currentCharIndex);
-    if (nextSpace === -1) nextSpace = cleanText.length;
-
-    const spoken = cleanText.substring(0, currentCharIndex);
-    const current = cleanText.substring(currentCharIndex, nextSpace);
-    const unspoken = cleanText.substring(nextSpace);
-
-    return (
-      <span className="karaoke-speech-container">
-        <span className="speech-spoken">{spoken}</span>
-        <span className="speech-current">{current}</span>
-        <span className="speech-unspoken">{unspoken}</span>
-      </span>
-    );
+    // For bot messages, render markdown; for user messages, plain text
+    if (isBot) {
+      return <ReactMarkdown>{message.content}</ReactMarkdown>;
+    }
+    return message.content;
   };
 
   return (
