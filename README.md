@@ -1,16 +1,32 @@
-# React + Vite
+# RAMS website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The website for RAMS, built with React and Vite. The server is in the RAMS repository.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+It expects the server on `http://127.0.0.1:8000`; set `API_URL` to use another one. `npm run lint` and
+`npm run build` should both pass before a change goes in.
 
-## React Compiler
+## Where things are
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Path | What it holds |
+| --- | --- |
+| `src/api.js` | Every call to the server, including the streamed answers |
+| `src/talks.js` | Conversations, kept outside the page so answers continue while you look elsewhere |
+| `src/pages/` | Home, Workspace, Help, Admin |
+| `src/parts/` | Composer, Trail, Answer, Reader, Shelf, Overview |
+| `src/ui/` | Icons, menu, dialog, wording helpers |
+| `src/styles/` | `base.css` has the colours and controls, `app.css` the layout |
 
-## Expanding the ESLint configuration
+Colour has a job here: slate is where sources are kept, stone is the working area, paper is a document, the
+yellow-green marks evidence and nothing else, blue is a link, and clay is a problem.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+`legacy/` holds the previous version for reference; nothing uses it.
+
+## Put it online
+
+`npm run build` writes the site to `dist/`. It calls `https://rams-kgmh.onrender.com` unless `VITE_API_URL` is set
+when building. Add the site's address to `ALLOWED_ORIGINS` on the server.

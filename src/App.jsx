@@ -1,102 +1,72 @@
-import { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider } from './context/AuthContext';
-import { ChatProvider } from './context/ChatContext';
-import useHeartbeat from './hooks/useHeartbeat';
-import DottedBackground from './components/DottedBackground';
-import Ribbon from './components/Ribbon';
-import Sidebar from './components/Sidebar';
-import RightDrawer from './components/RightDrawer';
-import Navbar from './components/Navbar';
-import ChatPage from './pages/ChatPage';
-import FAQ from './pages/FAQ';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminUsers from './pages/AdminUsers';
-import AdminStats from './pages/AdminStats';
-import './App.css';
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { LibraryProvider } from './providers'
+import { useLibrary, useSession } from './state'
+import Home from './pages/Home'
+import Workspace from './pages/Workspace'
+import Help from './pages/Help'
+import Shelf from './parts/Shelf'
+import SignIn from './parts/SignIn'
+import { Icon, Mark } from './ui/Icon'
 
-function HeartbeatProvider({ children }) {
-  useHeartbeat();
-  return children;
-}
+const Admin = lazy(() => import('./pages/Admin'))
 
-function MainLayout({ children }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [rightDrawerOpen, setRightDrawerOpen] = useState(false);
-  const [waveTrigger, setWaveTrigger] = useState(0);
-  const location = useLocation();
+export default function App() {
+  const { user, ready, offline, retry, isAdmin } = useSession()
+  const [shelfOpen, setShelfOpen] = useState(false)
+  const location = useLocation()
+  const [shownAt, setShownAt] = useState(location.key)
+  if (shownAt !== location.key) { // moving to another page closes the drawer on small screens
+    setShownAt(location.key)
+    setShelfOpen(false)
+  }
 
-  const isChatRoute = location.pathname === '/';
+  useEffect(() => {
+    if (!shelfOpen) return
+    const close = (event) => event.key === 'Escape' && setShelfOpen(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [shelfOpen])
 
-  const handleToggleCollapse = () => {
-    setSidebarCollapsed(prev => !prev);
-    setWaveTrigger(prev => prev + 1);
-  };
-
-  return (
-    <div className={`app-container ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${isChatRoute ? 'chat-route' : ''}`}>
-      {/* Background canvas moved inside layout to dynamically listen to wave actions */}
-      <DottedBackground waveTrigger={waveTrigger} />
-
-      {/* Far-Left vertical ribbon */}
-      <Ribbon onToggleRightDrawer={() => setRightDrawerOpen(!rightDrawerOpen)} />
-
-      {/* Collapsible recent chats drawer (Only visible on chat route) */}
-      {isChatRoute && (
-        <Sidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-          isCollapsed={sidebarCollapsed}
-          onToggleCollapse={handleToggleCollapse}
-        />
-      )}
-
-      {/* Slide-out options tray */}
-      <RightDrawer isOpen={rightDrawerOpen} onClose={() => setRightDrawerOpen(false)} />
-
-      {/* Main page frame next to sidebars */}
-      <div className="app-main-content">
-        <Navbar
-          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          onToggleRightDrawer={() => setRightDrawerOpen(!rightDrawerOpen)}
-        />
-        <main className="app-page-wrapper">
-          {children}
-        </main>
+  if (!ready) return <div className="splash" role="status" aria-label="Loading"><Mark size={40} /></div>
+  if (offline) {
+    return (
+      <div className="splash">
+        <Mark size={40} />
+        <h1>RAMS isn’t answering</h1>
+        <p>The server may be waking up, which can take a minute. This page opens by itself once it’s back.</p>
+        <button type="button" className="button" onClick={retry}>Try now</button>
       </div>
-    </div>
-  );
-}
-
-function App() {
+    )
+  }
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <ChatProvider>
-            <HeartbeatProvider>
-              <MainLayout>
-                <Routes>
-                  <Route path="/" element={<ChatPage />} />
-                  <Route path="/faq" element={<FAQ />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/admin" element={<Navigate to="/login" replace />} />
-                  <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                  <Route path="/admin/users" element={<AdminUsers />} />
-                  <Route path="/admin/stats" element={<AdminStats />} />
-                </Routes>
-              </MainLayout>
-            </HeartbeatProvider>
-          </ChatProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </ThemeProvider>
-  );
+    <LibraryProvider key={user?.id ?? 'visitor'} user={user}>
+      <div className={user ? 'app' : 'app app-visitor'}>
+        {user && (
+          <>
+            <button className="icon-button shelf-toggle" aria-label="Open your sources" aria-expanded={shelfOpen} onClick={() => setShelfOpen(true)}>
+              <Icon name="menu" />
+            </button>
+            <Shelf open={shelfOpen} onClose={() => setShelfOpen(false)} />
+          </>
+        )}
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/help" element={<Help />} />
+            <Route path="/admin" element={isAdmin ? <Admin /> : <Navigate to="/" replace />} />
+            <Route path="/:kind/:id" element={user ? <Workspace /> : <Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </div>
+      <Lost />
+      <SignIn />
+    </LibraryProvider>
+  )
 }
 
-export default App;
+function Lost() {
+  const { lost } = useLibrary()
+  return lost ? <p className="lost" role="status"><span className="pulse" />Lost contact with RAMS. Trying again.</p> : null
+}
