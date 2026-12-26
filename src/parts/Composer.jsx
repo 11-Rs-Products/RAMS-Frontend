@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { canListen, useListening } from '../listen'
 import { Icon, KindIcon } from '../ui/Icon'
 import { place, shortLink } from '../ui/words'
 
@@ -18,12 +19,30 @@ export default function Composer({ onSubmit, onStop, busy, placeholder, hint, la
   const [problem, setProblem] = useState('')
   const area = useRef(null)
   const picker = useRef(null)
+  const { listening, start, stop, drop } = useListening({
+    onWords: (words) => { setText(words); setProblem('') },
+    onProblem: setProblem,
+  })
+  const speak = () => {
+    if (listening) return stop()
+    setProblem('')
+    start(text)
+  }
 
   useLayoutEffect(() => {
     if (CSS.supports('field-sizing', 'content')) return // the browser grows the box by itself
     area.current.style.height = 'auto'
     area.current.style.height = `${Math.min(area.current.scrollHeight, 220)}px`
   }, [text])
+  useEffect(() => {
+    if (listening) area.current.scrollTop = area.current.scrollHeight // keeps the newest words in view
+  }, [text, listening])
+  const wasListening = useRef(false)
+  useEffect(() => {
+    // Ready for a correction, or Enter. Not on a phone, where this would throw the keyboard up.
+    if (wasListening.current && !listening && matchMedia('(hover: hover)').matches) area.current.focus()
+    wasListening.current = listening
+  }, [listening])
 
   useEffect(() => {
     // Files can be dropped anywhere on the page.
@@ -51,6 +70,7 @@ export default function Composer({ onSubmit, onStop, busy, placeholder, hint, la
   }
   const onChange = (event) => {
     const value = event.target.value
+    if (listening) drop() // typing takes over
     setProblem('')
     setText(/https?:\/\/\S+\s$/.test(value) ? take(value) : value)
   }
@@ -66,11 +86,23 @@ export default function Composer({ onSubmit, onStop, busy, placeholder, hint, la
     }
   }
 
+  useEffect(() => {
+    // "/" goes straight to the question box from anywhere that isn't already taking typing.
+    const jump = (event) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.('input, textarea, select, dialog')) return
+      event.preventDefault()
+      area.current?.focus()
+    }
+    window.addEventListener('keydown', jump)
+    return () => window.removeEventListener('keydown', jump)
+  }, [])
+
   const typed = text.trim()
   const ready = typed || links.length || files.length
   const submit = async (event) => {
     event?.preventDefault()
     if (!ready || busy || sending) return
+    drop()
     const all = [...new Set([...links, ...(typed.match(URLS) ?? [])])]
     let question = typed.replace(URLS, '').trim()
     if (!all.length && BARE.test(question)) {
@@ -114,14 +146,15 @@ export default function Composer({ onSubmit, onStop, busy, placeholder, hint, la
         </ul>
       )}
       <textarea ref={area} rows={1} value={text} onChange={onChange} onPaste={onPaste} autoFocus={autoFocus}
-        aria-label={placeholder} placeholder={dropping ? 'Drop it here' : links.length || files.length ? 'Add a question, or leave this empty' : placeholder}
+        aria-label={placeholder} placeholder={dropping ? 'Drop it here' : listening ? 'Say your question' : links.length || files.length ? 'Add a question, or leave this empty' : placeholder}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
+          else if (event.key === 'Escape' && listening) stop()
         }} />
       <div className="composer-row">
         <button type="button" className="icon-button" aria-label="Attach a file" title="Attach a file" onClick={() => picker.current.click()}><Icon name="clip" /></button>
         <input ref={picker} type="file" multiple hidden accept={ACCEPT} onChange={(event) => { setFiles([...files, ...event.target.files]); event.target.value = '' }} />
-        {links.length > 0 || files.length > 0 ? (
+        {listening ? <span className="composer-hint listening" role="status"><span className="pulse" />Listening<span className="with-mouse">. Select the microphone when you’re done</span></span> : links.length > 0 || files.length > 0 ? (
           <label className="reach">
             <span className="visually-hidden">How far to follow links</span>
             <select value={reach} onChange={(event) => setReach(event.target.value)}>
@@ -132,8 +165,12 @@ export default function Composer({ onSubmit, onStop, busy, placeholder, hint, la
             <Icon name="chevron" size={16} />
           </label>
         ) : <span className="composer-hint">{hint}</span>}
-        {links.length > 0 && token === null && <button type="button" className="text-button" onClick={() => setToken('')}>Private site?</button>}
+        {links.length > 0 && token === null && !listening && <button type="button" className="text-button" onClick={() => setToken('')}>Private site?</button>}
         <span className="grow" />
+        {canListen && (
+          <button type="button" className={listening ? 'icon-button mic mic-on' : 'icon-button mic'} aria-pressed={listening}
+            aria-label={listening ? 'Stop listening' : 'Speak your question'} title={listening ? 'Stop listening' : 'Speak your question'} onClick={speak}><Icon name="voice" /></button>
+        )}
         {busy
           ? <button type="button" className="send" aria-label="Stop answering" onClick={onStop}><Icon name="stop" /></button>
           : <button type="submit" className="send" aria-label={typed ? 'Ask' : 'Read it'} disabled={!ready || sending}><Icon name="send" /></button>}

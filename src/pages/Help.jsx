@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import { canListen } from '../listen'
 import { useSession } from '../state'
 import { Icon, Mark } from '../ui/Icon'
 import { plural } from '../ui/words'
 
 export default function Help() {
-  const { user, isAdmin } = useSession()
+  const { user, isAdmin, config } = useSession()
   const [entries, setEntries] = useState([])
   const [draft, setDraft] = useState(null)
   const [problem, setProblem] = useState('')
@@ -43,9 +44,17 @@ export default function Help() {
           <dt>Can it read private documents?</dt>
           <dd>Yes, when you can. For Google files, connect Google Drive when RAMS asks. For sites that give out access tokens, choose “Private site?” when you add the link. Access is used for that reading and isn’t saved. If neither works, download the document and attach it.</dd>
           <dt>Who can see what I add?</dt>
-          <dd>Only you, unless an admin of this server shares a source of their own with everyone. To answer you, passages are sent to the language model this server uses.</dd>
+          <dd>Only you, unless an admin of this server shares a source of their own with everyone. {config.outside_model ? 'To answer you, passages are sent to the language model this server uses.' : 'RAMS works out its answers by itself, so nothing you add is sent to an AI service.'}</dd>
           <dt>How do I check an answer?</dt>
-          <dd>Select a number in the answer. The document opens at that passage, with the words it used highlighted.</dd>
+          <dd>Select a number in the answer, or the note beside it. The document opens at that passage, with the words it used highlighted.</dd>
+          {!config.outside_model && <>
+            <dt>What kind of questions work best?</dt>
+            <dd>Ones the documents answer: amounts, dates, names, rules, steps, lists, definitions, comparisons and summaries. RAMS finds the passage and gives it to you in the document’s own words. It doesn’t write essays, give opinions or work things out that aren’t written down.</dd>
+          </>}
+          <dt>Can I speak instead of typing?</dt>
+          <dd>{canListen ? 'Yes. Select the microphone in the question box and talk. Your words appear as you speak, so you can correct them before you ask.' : 'Not in this browser. In Chrome, Edge or Safari, a microphone appears in the question box.'} Your browser turns the speech into words, and some browsers send the sound to their maker (such as Google or Apple) to do it. RAMS never receives or keeps the recording.</dd>
+          <dt>Can it read answers aloud?</dt>
+          <dd>Yes. Select the speaker under an answer, and the arrow beside it to choose an accent, a female or male voice, and the pace.</dd>
           <dt>Why did it say it couldn’t find something?</dt>
           <dd>RAMS answers only from what it has read. Open the source to see what it read, what was private and where it stopped, then add the missing document or read further.</dd>
           {entries.map((entry) => (

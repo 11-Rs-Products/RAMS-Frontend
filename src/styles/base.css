@@ -116,6 +116,7 @@ textarea.field { resize: vertical; }
 .menu-list hr { border: 0; border-top: 1px solid var(--line); margin: .35rem .3rem; }
 
 .dialog { width: min(28rem, calc(100vw - 2rem)); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.dialog:focus-visible { outline: none; }
 .dialog::backdrop { background: rgb(18 27 30 / .5); }
 .dialog-body { padding: 1.25rem 1.5rem 1.5rem; }
 .dialog header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }

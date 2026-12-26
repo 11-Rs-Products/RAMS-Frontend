@@ -6,10 +6,11 @@ export default function Dialog({ title, onClose, children }) {
   useEffect(() => {
     const dialog = element.current
     dialog.showModal()
+    ;(dialog.querySelector('[data-focus]') ?? dialog).focus() // rather than on the close button
     return () => dialog.close()
   }, [])
   return (
-    <dialog ref={element} className="dialog" aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
+    <dialog ref={element} className="dialog" tabIndex={-1} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => event.target === element.current && onClose()}>
       <div className="dialog-body">
         <header>

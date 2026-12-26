@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
 import { isReading, useLibrary, useSession } from '../state'
 import { Icon, KindIcon, Mark } from '../ui/Icon'
 import Menu from '../ui/Menu'
 import Dialog from '../ui/Dialog'
+import { canSpeak } from '../speech'
 import { plural } from '../ui/words'
+
+const VoiceDialog = lazy(() => import('./VoiceDialog'))
+const MANY = 8 // from here on, a box to narrow the list down
 
 const kindOf = (source) => source.kind === 'file' ? 'pdf' : /docs\.google\.com\/document/.test(source.url) ? 'gdoc'
   : /spreadsheets/.test(source.url) ? 'gsheet' : /presentation/.test(source.url) ? 'gslides'
@@ -25,6 +29,11 @@ export default function Shelf({ open, onClose }) {
   const { kind, id } = useParams()
   const navigate = useNavigate()
   const [removing, setRemoving] = useState(null)
+  const [wanted, setWanted] = useState('')
+  const matches = (item) => item.title.toLowerCase().includes(wanted.trim().toLowerCase())
+  const many = sources.length + conversations.length > MANY
+  const shownSources = many ? sources.filter(matches) : sources
+  const shownTalks = many ? conversations.filter(matches) : conversations
 
   const remove = async () => {
     const { what, item } = removing
@@ -43,14 +52,21 @@ export default function Shelf({ open, onClose }) {
         </header>
         <Link to="/" className="shelf-new"><Icon name="plus" size={18} />Add a source</Link>
 
+        {many && (
+          <label className="shelf-find">
+            <Icon name="find" size={16} /><span className="visually-hidden">Find a source or conversation</span>
+            <input type="search" placeholder="Find" value={wanted} onChange={(event) => setWanted(event.target.value)} />
+          </label>
+        )}
         <div className="shelf-scroll">
-          <h2>Sources</h2>
+          {many && wanted.trim() && !shownSources.length && !shownTalks.length && <p className="shelf-empty shelf-none">Nothing here is called that.</p>}
+          {(shownSources.length > 0 || !wanted) && <h2>Sources</h2>}
           {loaded && !sources.length && <p className="shelf-empty">Links and files you add are kept here.</p>}
           <ul>
-            {sources.length > 1 && (
+            {sources.length > 1 && !wanted && (
               <li><NavLink to="/s/all" className="shelf-item"><Icon name="trail" size={18} /><span className="shelf-text"><span className="shelf-title">Everything together</span></span></NavLink></li>
             )}
-            {sources.map((source) => (
+            {shownSources.map((source) => (
               <li key={source.id}>
                 <NavLink to={`/s/${source.id}`} className="shelf-item">
                   <KindIcon kind={kindOf(source)} />
@@ -70,9 +86,9 @@ export default function Shelf({ open, onClose }) {
               </li>
             ))}
           </ul>
-          {conversations.length > 0 && <h2>Conversations</h2>}
+          {shownTalks.length > 0 && <h2>Conversations</h2>}
           <ul>
-            {conversations.map((item) => (
+            {shownTalks.map((item) => (
               <li key={item.id}>
                 <NavLink to={`/c/${item.id}`} className="shelf-item shelf-talk"><span className="shelf-title">{item.title}</span></NavLink>
                 <Menu label={`More for ${item.title}`} className="shelf-more" trigger={<Icon name="more" size={18} />}
@@ -102,6 +118,7 @@ function Account() {
   const { user, isAdmin, signOut, setSigningIn, deleteAccount } = useSession()
   const navigate = useNavigate()
   const [deleting, setDeleting] = useState(false)
+  const [choosing, setChoosing] = useState(false)
   const guest = user.role === 'guest'
   const theme = document.documentElement.dataset.theme
 
@@ -119,12 +136,14 @@ function Account() {
         { label: 'Light', checked: theme === 'light', onSelect: () => setTheme('light') },
         { label: 'Dark', checked: theme === 'dark', onSelect: () => setTheme('dark') },
         null,
+        ...(canSpeak ? [{ label: 'Reading voice', onSelect: () => setChoosing(true) }] : []),
         { label: 'Help', onSelect: () => navigate('/help') },
         ...(isAdmin ? [{ label: 'Admin', onSelect: () => navigate('/admin') }] : []),
         null,
         ...(guest ? [{ label: 'Sign in', onSelect: () => setSigningIn(true) }] : [{ label: 'Sign out', onSelect: signOut }]),
         { label: guest ? 'Delete everything' : 'Delete account', danger: true, onSelect: () => setDeleting(true) },
       ]} />
+      {choosing && <Suspense fallback={null}><VoiceDialog onClose={() => setChoosing(false)} /></Suspense>}
       {deleting && (
         <Dialog title={guest ? 'Delete everything?' : 'Delete your account?'} onClose={() => setDeleting(false)}>
           <p>All your sources, everything read from them, and all your conversations will be deleted. This can’t be undone.</p>

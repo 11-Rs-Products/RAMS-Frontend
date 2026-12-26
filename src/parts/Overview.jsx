@@ -97,7 +97,7 @@ function Rename({ title: current, onSave, onClose }) {
   return (
     <Dialog title="Rename source" onClose={onClose}>
       <form onSubmit={(event) => { event.preventDefault(); onSave(title.trim()) }}>
-        <input className="field" aria-label="Name" value={title} maxLength={200} autoFocus onFocus={(event) => event.target.select()} onChange={(event) => setTitle(event.target.value)} />
+        <input className="field" aria-label="Name" value={title} maxLength={200} data-focus onFocus={(event) => event.target.select()} onChange={(event) => setTitle(event.target.value)} />
         <footer>
           <button type="button" className="button button-quiet" onClick={onClose}>Cancel</button>
           <button className="button" disabled={!title.trim()}>Rename</button>

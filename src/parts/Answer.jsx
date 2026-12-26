@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { api } from '../api'
+import { canSpeak, hush, say, spoken, useSpeaking } from '../speech'
 import { Icon, KindIcon } from '../ui/Icon'
 import { remarkCitations } from './marks'
+
+const VoiceDialog = lazy(() => import('./VoiceDialog'))
 
 /** An answer, its citations, and what can be done with it. */
 export default function Answer({ message, active, onCite }) {
@@ -41,52 +44,60 @@ export default function Answer({ message, active, onCite }) {
     img: () => null,
   }), [shown, streaming, active, onCite])
 
+  const opening = content.split('\n\n')[0]
+  const brief = opening.length < 110 && opening.includes('**') // one fact, worth seeing at a glance
   return (
-    <article className="answer">
-      {status && <p className="answer-status" role="status"><span className="pulse" />{status}</p>}
-      {content && <div className="prose"><Markdown remarkPlugins={[remarkGfm, remarkCitations]} components={components}>{content}</Markdown></div>}
-      {error && <p className="problem" role="alert">{error}</p>}
+    <article className={brief ? 'answer answer-brief' : 'answer'}>
+      <div className="answer-main">
+        {status && <p className="answer-status" role="status"><span className="pulse" />{status}</p>}
+        {content && <div className="prose"><Markdown remarkPlugins={[remarkGfm, remarkCitations]} components={components}>{content}</Markdown></div>}
+        {error && <p className="problem" role="alert">{error}</p>}
+        {!streaming && content && <Actions message={message} />}
+      </div>
       {documents.length > 0 && (
-        <ul className="evidence" aria-label="Where this came from">
-          {documents.map((item) => (
-            <li key={item.document_id}>
-              <KindIcon kind={item.kind} size={16} />
-              <span className="evidence-title">{item.title}</span>
-              <span className="evidence-passages">
-                {item.passages.map((passage) => (
-                  <button key={passage.label} type="button" className={active === `${passage.document_id}:${passage.start}` ? 'cite cite-on' : 'cite'} onClick={() => onCite(passage)}
-                    aria-label={`Open passage ${passage.label}`} title={passage.page ? `Page ${passage.page}` : passage.heading || undefined}>{passage.label}</button>
-                ))}
-              </span>
-            </li>
-          ))}
+        <ul className="notes" aria-label="Where this came from">
+          {documents.map((item) => <Note key={item.document_id} item={item} active={active} onCite={onCite} />)}
         </ul>
       )}
-      {!streaming && content && <Actions message={message} />}
     </article>
+  )
+}
+
+/** A note in the margin: the document, the place in it, and the documents that led there. */
+function Note({ item, active, onCite }) {
+  const [first] = item.passages
+  const places = [...new Set(item.passages.map((passage) => passage.page ? `Page ${passage.page}` : passage.heading?.split(' › ').at(-1)).filter((name) => name && name !== item.title))]
+  const path = item.path ?? []
+  return (
+    <li className={item.passages.length > 3 ? 'note-slip note-many' : 'note-slip'}>
+      <div className="note-marks">
+        {item.passages.map((passage) => (
+          <button key={passage.label} type="button" className={active === `${passage.document_id}:${passage.start}` ? 'cite cite-on' : 'cite'} onClick={() => onCite(passage)}
+            aria-label={`Open passage ${passage.label}`}>{passage.label}</button>
+        ))}
+      </div>
+      <button type="button" className="note-open" onClick={() => onCite(first)}>
+        <span className="note-title"><KindIcon kind={item.kind} size={16} />{item.title}</span>
+        {places.length > 0 && <span className="note-place">{places.slice(0, 2).join(', ')}</span>}
+        {path.length > 0 && <span className="note-path"><Icon name="path" size={14} />{path.length === 1 ? `Linked from ${path[0]}` : `${path.length} links from ${path[0]}`}</span>}
+      </button>
+    </li>
   )
 }
 
 function Actions({ message }) {
   const [copied, setCopied] = useState(false)
-  const [speaking, setSpeaking] = useState(false)
+  const speaking = useSpeaking() === message.id
+  const [choosing, setChoosing] = useState(false)
   const [rating, setRating] = useState(message.rating ?? 0)
   const plain = message.content.replace(/\s?\[\d{1,3}\]/g, '')
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  useEffect(() => () => hush(), [])
 
   const copy = async () => {
     await navigator.clipboard.writeText(plain)
     setCopied(true)
     setTimeout(() => setCopied(false), 1600)
-  }
-  const speak = () => {
-    window.speechSynthesis.cancel()
-    if (speaking) return setSpeaking(false)
-    const voice = new SpeechSynthesisUtterance(plain.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*#`>|_]/g, ' '))
-    voice.onend = voice.onerror = () => setSpeaking(false)
-    window.speechSynthesis.speak(voice)
-    setSpeaking(true)
   }
   const rate = (value) => {
     const next = rating === value ? 0 : value
@@ -96,9 +107,16 @@ function Actions({ message }) {
   return (
     <div className="actions">
       <button type="button" className="icon-button" aria-label={copied ? 'Copied' : 'Copy answer'} title="Copy answer" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={18} /></button>
-      {'speechSynthesis' in window && <button type="button" className="icon-button" aria-label={speaking ? 'Stop reading aloud' : 'Read aloud'} title={speaking ? 'Stop reading aloud' : 'Read aloud'} aria-pressed={speaking} onClick={speak}><Icon name={speaking ? 'stop' : 'speak'} size={18} /></button>}
+      {canSpeak && (
+        <span className="speak">
+          <button type="button" className="icon-button" aria-label={speaking ? 'Stop reading aloud' : 'Read aloud'} title={speaking ? 'Stop reading aloud' : 'Read aloud'} aria-pressed={speaking}
+            onClick={() => speaking ? hush() : say(message.id, spoken(message.content))}><Icon name={speaking ? 'stop' : 'speak'} size={18} /></button>
+          <button type="button" className="icon-button speak-voice" aria-label="Choose a voice" title="Choose a voice" onClick={() => setChoosing(true)}><Icon name="chevron" size={14} /></button>
+        </span>
+      )}
       <button type="button" className="icon-button" aria-label="This helped" title="This helped" aria-pressed={rating === 1} onClick={() => rate(1)}><Icon name="up" size={18} /></button>
       <button type="button" className="icon-button" aria-label="This didn’t help" title="This didn’t help" aria-pressed={rating === -1} onClick={() => rate(-1)}><Icon name="down" size={18} /></button>
+      {choosing && <Suspense fallback={null}><VoiceDialog onClose={() => setChoosing(false)} /></Suspense>}
     </div>
   )
 }

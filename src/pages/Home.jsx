@@ -1,15 +1,25 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLibrary, useSession } from '../state'
 import { change } from '../talks'
 import Composer from '../parts/Composer'
 import Trail from '../parts/Trail'
-import { Mark } from '../ui/Icon'
+import { KindIcon, Mark } from '../ui/Icon'
+
+// Public documents for someone who wants to see it work before bringing their own.
+const TRY = [
+  { name: 'UK holiday entitlement', kind: 'web', url: 'https://www.gov.uk/holiday-entitlement-rights', question: 'How much leave does someone working 3 days a week get?' },
+  { name: 'The Bitcoin paper', kind: 'pdf', url: 'https://bitcoin.org/bitcoin.pdf', question: 'What is the incentive for nodes?', reach: 'page' },
+  { name: 'Python’s style guide', kind: 'web', url: 'https://peps.python.org/pep-0008/', question: 'What is the maximum line length?', reach: 'page' },
+]
 
 export default function Home() {
   const { user, config, enter, setSigningIn } = useSession()
   const library = useLibrary()
   const navigate = useNavigate()
   const returning = library.sources.length > 0
+  const [trying, setTrying] = useState('')
+  const [problem, setProblem] = useState('')
 
   const submit = async ({ question, ...given }) => {
     if (!given.links.length && !given.files.length) {
@@ -21,6 +31,17 @@ export default function Home() {
     const added = await library.addAll(given)
     change(`s/${added[0].id}`, { sourceIds: added.map((source) => source.id), messages: [], conversationId: null, pending: question || null })
     navigate(`/s/${added[0].id}`)
+  }
+
+  const attempt = async ({ name, url, question, reach = 'docs' }) => {
+    setTrying(name)
+    setProblem('')
+    try {
+      await submit({ question, links: [url], files: [], reach, siteToken: '' })
+    } catch (error) {
+      setProblem(error.message)
+      setTrying('')
+    }
   }
 
   return (
@@ -42,7 +63,22 @@ export default function Home() {
         </p>
         <Composer large autoFocus onSubmit={submit} placeholder={returning ? 'Paste a link, or ask a question' : 'Paste a link to a document or page'} hint={<>Attach a file<span className="with-mouse">, or drop one anywhere</span></>} />
         <p className="home-kinds">Reads PDF, Word, Excel, PowerPoint, CSV, web pages, and Google Docs, Sheets, Slides and Drive folders.</p>
-        {!config.model_connected && <p className="note">No language model is connected to this server, so answers will be the closest passages, quoted as they are.</p>}
+        {!returning && (
+          <div className="try">
+            <h2>No link to hand? Try one of these</h2>
+            <ul>
+              {TRY.map((item) => (
+                <li key={item.name}>
+                  <button type="button" disabled={Boolean(trying)} onClick={() => attempt(item)}>
+                    <span className="try-name">{trying === item.name ? <span className="pulse" /> : <KindIcon kind={item.kind} />}{item.name}</span>
+                    <span className="try-question">{item.question}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {problem && <p className="problem" role="alert">{problem}</p>}
+          </div>
+        )}
       </div>
       {!returning && <Example />}
     </main>
@@ -69,10 +105,13 @@ function Example() {
       </div>
       <div className="example-answer">
         <p className="example-question">How much can I claim for a day in Lisbon?</p>
-        <p>Up to €74 a day for meals and local travel. You need receipts for anything over €25. <span className="cite cite-on">1</span> <span className="cite">2</span></p>
+        <p className="example-reply">Daily rate for Lisbon: <strong>€74</strong> <span className="cite cite-on">1</span></p>
         <figure>
-          <blockquote>Lisbon, Portugal: <mark>daily rate €74, covering meals and local transport.</mark></blockquote>
-          <figcaption>Daily rates by city, two links away from the handbook</figcaption>
+          <table>
+            <thead><tr><th>City</th><th>Daily rate</th><th>Hotel limit</th></tr></thead>
+            <tbody><tr><td>Hanoi</td><td>€48</td><td>€85</td></tr><tr className="example-found"><td>Lisbon</td><td>€74</td><td>€140</td></tr><tr><td>Oslo</td><td>€96</td><td>€190</td></tr></tbody>
+          </table>
+          <figcaption>Daily rates by city, 2 links from Field research handbook</figcaption>
         </figure>
         <p className="example-note">An illustration, not a real document.</p>
       </div>

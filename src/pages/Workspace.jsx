@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isReading, useLibrary, useSource } from '../state'
+import { api } from '../api'
 import { change, load, put, stop, takePending, useTalk } from '../talks'
 import Answer from '../parts/Answer'
 import Composer from '../parts/Composer'
@@ -47,7 +48,7 @@ function Room({ at, kind, id }) {
   const openDocument = (item) => open({ document_id: item.id, title: item.title, url: item.url, kind: item.kind })
 
   const send = (question) => {
-    change(at, { sourceIds })
+    change(at, (now) => ({ sourceIds, early: reading ? now?.early ?? 0 : 0 }))
     put(at, question, (conversationId) => here.current && navigate(`/c/${conversationId}`, { replace: true })).then(() => library.refresh()).catch(() => {})
   }
   const latest = useRef(send)
@@ -61,8 +62,29 @@ function Room({ at, kind, id }) {
   }, [pending, reading, usable, at])
   const answerNow = () => {
     const question = takePending(at)
-    if (question) send(question)
+    if (!question) return
+    change(at, { early: count })
+    send(question)
   }
+  const waiting = Boolean(pending) && reading
+  const { refresh } = library
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setInterval(() => refresh().catch(() => {}), 700) // someone is watching for this answer
+    return () => clearInterval(timer)
+  }, [waiting, refresh])
+  // Each time another document has been read, see whether the answer is already there.
+  const conversationId = talk?.conversationId ?? null
+  const ids = sourceIds.join()
+  const early = useRef(answerNow)
+  useEffect(() => { early.current = answerNow })
+  useEffect(() => {
+    if (!pending || !reading || !usable) return
+    let current = true
+    api('/ask/ready', { method: 'POST', body: { question: pending, source_ids: ids.split(',').slice(0, 30), conversation_id: conversationId } })
+      .then(({ ready }) => current && ready && early.current()).catch(() => {})
+    return () => { current = false }
+  }, [pending, reading, usable, ids, count, conversationId])
 
   const submit = async ({ question, ...given }) => {
     let ids = sourceIds
@@ -86,6 +108,9 @@ function Room({ at, kind, id }) {
   }
 
   const talking = messages.length > 0 || pending
+  // Questions the sources are known to answer, once this answer is finished.
+  const asked = new Set(messages.filter((message) => message.role === 'user').map((message) => message.content))
+  const next = messages.length && !messages.at(-1).streaming ? [...new Set(sources.flatMap((source) => source.questions ?? []))].filter((question) => !asked.has(question)).slice(0, 3) : []
   const view = pane.at(-1)
   return (
     <main className={view ? 'workspace workspace-split' : 'workspace'}>
@@ -98,6 +123,18 @@ function Room({ at, kind, id }) {
           {messages.map((message) => message.role === 'user'
             ? <h2 key={message.id} className="question">{message.content}</h2>
             : <Answer key={message.asking ?? message.id} message={message} active={view?.document_id ? `${view.document_id}:${view.start}` : null} onCite={(item) => change(at, { pane: [item] })} />)}
+          {talk?.early > 0 && !pending && !messages.at(-1)?.streaming && (reading || count > talk.early) && (
+            <p className="since" role="status">
+              {reading ? <><span className="pulse" />Answered from the first {plural(talk.early, 'document')}. Still reading the rest.</>
+                : <>{plural(count - talk.early, 'more document has', 'more documents have')} been read since this answer. <button type="button" className="text-button" onClick={() => { change(at, { early: 0 }); send(messages.findLast((message) => message.role === 'user').content) }}>Answer again with all of them</button></>}
+            </p>
+          )}
+          {!pending && next.length > 0 && (
+            <div className="next">
+              <h2>Ask next</h2>
+              <ul>{next.map((question) => <li key={question}><button type="button" onClick={() => send(question)}>{question}</button></li>)}</ul>
+            </div>
+          )}
           {pending && (
             <>
               <h2 className="question">{pending}</h2>
@@ -178,17 +215,25 @@ function Scroller({ messages, pending, children }) {
   const last = messages.at(-1)
   const count = messages.length
 
+  // Down to the newest words, but never so far that the question they answer is out of sight.
+  const settle = () => {
+    const box = element.current
+    const question = [...box.querySelectorAll('.question')].at(-1)
+    const top = question ? box.scrollTop + question.getBoundingClientRect().top - box.getBoundingClientRect().top - 32 : Infinity
+    box.scrollTop = Math.min(top, box.scrollHeight)
+  }
   useLayoutEffect(() => {
     if (!count && !pending) return
     following.current = true
-    element.current.scrollTop = element.current.scrollHeight
+    settle()
   }, [count, pending])
   useLayoutEffect(() => {
-    if (last?.streaming && following.current) element.current.scrollTop = element.current.scrollHeight
+    if (last && following.current) settle()
   }, [last])
 
   return (
-    <div className="talk-scroll" ref={element} tabIndex={-1} onScroll={({ currentTarget: box }) => { following.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80 }}>
+    <div className="talk-scroll" ref={element} tabIndex={-1} onScroll={({ currentTarget: box }) => { if (!last?.streaming) return
+      following.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80 }}>
       <div className="column">{children}</div>
     </div>
   )
