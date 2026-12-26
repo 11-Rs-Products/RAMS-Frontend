@@ -1,0 +1,49 @@
+/* Global App Layout styling */
+.App {
+  min-height: 100vh;
+  background: transparent;
+}
+
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  background: transparent;
+}
+
+/* Main content wrapper shifted by ribbon and sidebar */
+.app-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 68px; /* Ribbon width (68px) */
+  transition: margin-left var(--transition-base);
+  background: transparent;
+}
+
+/* When on chat route, secondary conversation sidebar is active */
+.chat-route .app-main-content {
+  margin-left: 308px; /* Ribbon (68) + Sidebar (240) */
+}
+
+/* If secondary conversation sidebar is collapsed */
+.chat-route.sidebar-collapsed .app-main-content {
+  margin-left: 68px;
+}
+
+.app-page-wrapper {
+  flex: 1;
+  padding-top: 50px; /* Navbar height */
+  min-height: 0;
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .app-main-content {
+    margin-left: 0 !important;
+  }
+  .app-page-wrapper {
+    padding-top: 52px;
+    padding-bottom: 60px; /* Bottom mobile ribbon spacer */
+  }
+}

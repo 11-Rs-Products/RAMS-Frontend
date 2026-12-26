@@ -1,0 +1,165 @@
+.chat-page-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  background: transparent;
+}
+
+/* Messages List */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 24px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Welcome Center Frame */
+.chat-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+  padding: 60px 24px 20px;
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.chat-welcome-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.5px;
+  margin-bottom: 20px;
+  font-family: var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.chat-welcome-subtitle {
+  font-size: 1.05rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  max-width: 580px;
+  margin-bottom: 40px;
+}
+
+/* Use cases grid */
+.chat-use-cases {
+  width: 100%;
+  max-width: 800px;
+  text-align: left;
+}
+
+.use-case-label {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 14px;
+  padding-left: 2px;
+}
+
+.use-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.use-case-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-slow);
+  text-align: left;
+  min-height: 110px;
+}
+
+.use-case-card:hover {
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+/* Accent top highlights for different color themes */
+.use-case-card.green-theme:hover { border-color: #10b981; }
+.use-case-card.blue-theme:hover { border-color: #3b82f6; }
+.use-case-card.purple-theme:hover { border-color: #8b5cf6; }
+.use-case-card.orange-theme:hover { border-color: #f59e0b; }
+
+.use-case-card-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-secondary);
+}
+
+.use-case-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.use-case-card-title {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+  line-height: 1.4;
+}
+
+.use-case-card-desc {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 960px) {
+  .use-cases-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .chat-welcome-title {
+    font-size: 1.8rem;
+  }
+  .chat-welcome-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+  .use-cases-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .use-case-card {
+    min-height: 80px;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px;
+  }
+  .use-case-card-icon-wrap {
+    flex-shrink: 0;
+  }
+}

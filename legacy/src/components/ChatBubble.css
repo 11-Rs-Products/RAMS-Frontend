@@ -1,0 +1,393 @@
+.chat-bubble {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  max-width: 85%;
+}
+
+.chat-bubble-bot {
+  align-self: flex-start;
+}
+
+.chat-bubble-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-bubble-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.chat-bubble-bot .chat-bubble-avatar {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-info));
+  color: var(--color-text-inverse);
+  box-shadow: 0 0 10px var(--color-accent-glow);
+}
+
+.chat-bubble-user .chat-bubble-avatar {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+}
+
+.chat-bubble-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-bubble-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.chat-bubble-user .chat-bubble-header {
+  flex-direction: row-reverse;
+}
+
+.chat-bubble-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.chat-bubble-bot .chat-bubble-name {
+  color: var(--color-accent);
+}
+
+.chat-bubble-time {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+/* Text & Actions Wrapper */
+.chat-bubble-text-wrapper {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.chat-bubble-text {
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+/* Karaoke text reading styles */
+.karaoke-speech-container {
+  display: inline;
+}
+
+.speech-spoken {
+  color: var(--color-accent-hover);
+  background: var(--color-accent-subtle);
+  border-radius: 2px;
+  font-weight: 500;
+  transition: background-color var(--transition-fast);
+}
+
+.speech-current {
+  color: var(--color-accent);
+  background: var(--color-accent-glow);
+  font-weight: 700;
+  border-bottom: 2px solid var(--color-accent);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.speech-unspoken {
+  opacity: 0.65;
+}
+
+.chat-bubble-bot .chat-bubble-text {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-top-left-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  /* Leave space at the bottom for actions */
+  padding-bottom: 40px;
+}
+
+/* Markdown prose styles inside bot bubbles */
+.chat-bubble-bot .chat-bubble-text h1,
+.chat-bubble-bot .chat-bubble-text h2,
+.chat-bubble-bot .chat-bubble-text h3,
+.chat-bubble-bot .chat-bubble-text h4 {
+  margin: 12px 0 6px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+.chat-bubble-bot .chat-bubble-text h1 { font-size: 1.1rem; }
+.chat-bubble-bot .chat-bubble-text h2 { font-size: 1.02rem; }
+.chat-bubble-bot .chat-bubble-text h3 { font-size: 0.95rem; }
+
+.chat-bubble-bot .chat-bubble-text p {
+  margin: 6px 0;
+}
+
+.chat-bubble-bot .chat-bubble-text ul,
+.chat-bubble-bot .chat-bubble-text ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.chat-bubble-bot .chat-bubble-text li {
+  margin: 4px 0;
+}
+
+.chat-bubble-bot .chat-bubble-text li::marker {
+  color: var(--color-accent);
+}
+
+.chat-bubble-bot .chat-bubble-text strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.chat-bubble-bot .chat-bubble-text code {
+  background: var(--color-bg-secondary);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+.chat-bubble-bot .chat-bubble-text pre {
+  background: var(--color-bg-secondary);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.chat-bubble-bot .chat-bubble-text pre code {
+  background: none;
+  padding: 0;
+}
+
+.chat-bubble-bot .chat-bubble-text a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.chat-bubble-bot .chat-bubble-text a:hover {
+  text-decoration: underline;
+}
+
+.chat-bubble-bot .chat-bubble-text blockquote {
+  border-left: 3px solid var(--color-accent);
+  margin: 8px 0;
+  padding: 4px 12px;
+  color: var(--color-text-secondary);
+}
+
+.chat-bubble-user .chat-bubble-text {
+  /* Vibrant magenta-purple gradient matching Image 1 mockup */
+  background: linear-gradient(135deg, #da1b60, #8b5cf6);
+  color: #ffffff;
+  border-top-right-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(218, 27, 96, 0.15);
+}
+
+/* Sources Accordion */
+.chat-bubble-sources {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  overflow: hidden;
+}
+
+.sources-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.sources-toggle:hover {
+  color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.sources-toggle.open {
+  color: var(--color-accent);
+}
+
+.sources-chevron {
+  margin-left: auto;
+  transition: transform 0.25s ease;
+}
+
+.sources-toggle.open .sources-chevron {
+  transform: rotate(180deg);
+}
+
+.sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 10px;
+  overflow: hidden;
+}
+
+.source-item {
+  padding: 5px 0;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.source-item::before {
+  content: '•';
+  color: var(--color-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.source-item a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-item a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.source-item span {
+  color: var(--color-text-muted);
+}
+
+/* When sources are present, reduce bottom padding on the text bubble */
+.chat-bubble-bot .chat-bubble-text.has-sources {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-bottom: 0;
+}
+
+/* Bot Actions Row */
+.chat-bubble-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  bottom: 8px;
+  left: 14px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--transition-base), transform var(--transition-base);
+}
+
+.chat-bubble-text-wrapper:hover .chat-bubble-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bubble-action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.bubble-action-btn:hover {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.bubble-action-btn.active {
+  color: var(--color-accent);
+  background: var(--color-accent-subtle);
+  border-color: var(--color-border-active);
+}
+
+.speech-playing svg {
+  animation: pulseSpeech 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseSpeech {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.7; }
+}
+
+.action-tooltip {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-text-primary);
+  color: var(--color-bg-primary);
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Typing Indicator */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 18px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  border-top-left-radius: var(--radius-sm);
+}
+
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+
+@keyframes typingBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (max-width: 640px) {
+  .chat-bubble {
+    max-width: 95%;
+  }
+}

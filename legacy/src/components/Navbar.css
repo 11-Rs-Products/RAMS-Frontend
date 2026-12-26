@@ -1,0 +1,180 @@
+.navbar-header-bar {
+  position: fixed;
+  top: 0;
+  left: 0; /* Always spans full width, does not move */
+  right: 0;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0; /* Pad internal containers individually */
+  z-index: 1020; /* Sits on top of sidebars */
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-glass);
+  backdrop-filter: blur(20px);
+}
+
+/* Unified Brand Logo column on the left (68px wide to match Ribbon) */
+.navbar-brand-group {
+  width: 68px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.navbar-logo-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 2px;
+}
+
+.navbar-logo-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #a855f7, #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.25);
+  transition: transform var(--transition-fast);
+}
+
+.navbar-logo-link:hover .navbar-logo-box {
+  transform: scale(1.08);
+}
+
+.navbar-brand-text {
+  font-family: var(--font-heading);
+  font-size: 0.44rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: 0.5px;
+}
+
+/* Content area next to brand column */
+.navbar-left-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-left: 20px;
+  min-width: 0;
+}
+
+.navbar-mobile-trigger {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast);
+}
+
+.navbar-mobile-trigger:hover {
+  background: var(--color-bg-secondary);
+}
+
+/* Breadcrumb Styling */
+.navbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: 0px;
+}
+
+.breadcrumb-sep {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.breadcrumb-sub {
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  font-size: 0.58rem;
+  font-family: var(--font-heading);
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 20px;
+}
+
+.navbar-role-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+}
+
+.navbar-auth-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+
+.navbar-auth-btn:hover {
+  background: var(--color-accent-hover);
+}
+
+.navbar-menu-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.navbar-menu-btn:hover {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+  .navbar-mobile-trigger {
+    display: flex;
+  }
+  
+  .navbar-brand-group {
+    display: none; /* Hide brand column on mobile to save space */
+  }
+  
+  .navbar-left-content {
+    padding-left: 12px;
+  }
+}
