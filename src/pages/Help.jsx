@@ -49,7 +49,7 @@ export default function Help() {
           <dd>Select a number in the answer, or the note beside it. The document opens at that passage, with the words it used highlighted.</dd>
           {!config.outside_model && <>
             <dt>What kind of questions work best?</dt>
-            <dd>Ones the documents answer: amounts, dates, names, rules, steps, lists, definitions, comparisons and summaries. RAMS finds the passage and gives it to you in the document’s own words. It doesn’t write essays, give opinions or work things out that aren’t written down.</dd>
+            <dd>Ones the documents answer: amounts, dates, names, rules, steps, lists, definitions, comparisons and summaries. RAMS gives you a short answer taken from the passage, and “More from the document” shows the full wording. It doesn’t write essays, give opinions or work things out that aren’t written down.</dd>
           </>}
           <dt>Can I speak instead of typing?</dt>
           <dd>{canListen ? 'Yes. Select the microphone in the question box and talk. Your words appear as you speak, so you can correct them before you ask.' : 'Not in this browser. In Chrome, Edge or Safari, a microphone appears in the question box.'} Your browser turns the speech into words, and some browsers send the sound to their maker (such as Google or Apple) to do it. RAMS never receives or keeps the recording.</dd>

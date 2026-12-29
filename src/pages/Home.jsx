@@ -9,7 +9,7 @@ import { KindIcon, Mark } from '../ui/Icon'
 // Public documents for someone who wants to see it work before bringing their own.
 const TRY = [
   { name: 'UK holiday entitlement', kind: 'web', url: 'https://www.gov.uk/holiday-entitlement-rights', question: 'How much leave does someone working 3 days a week get?' },
-  { name: 'The Bitcoin paper', kind: 'pdf', url: 'https://bitcoin.org/bitcoin.pdf', question: 'What is the incentive for nodes?', reach: 'page' },
+  { name: 'The Bitcoin paper', kind: 'pdf', url: 'https://bitcoin.org/bitcoin.pdf', question: 'What are the steps to run the network?', reach: 'page' },
   { name: 'Python’s style guide', kind: 'web', url: 'https://peps.python.org/pep-0008/', question: 'What is the maximum line length?', reach: 'page' },
 ]
 

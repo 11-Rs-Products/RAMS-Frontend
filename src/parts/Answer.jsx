@@ -10,13 +10,16 @@ const VoiceDialog = lazy(() => import('./VoiceDialog'))
 
 /** An answer, its citations, and what can be done with it. */
 export default function Answer({ message, active, onCite }) {
-  const { content, citations, streaming, status, error } = message
+  const { citations, streaming, status, error } = message
+  // The answer itself, then whatever else the documents say about it, which stays folded away.
+  const [content, extra] = message.content.split('<!--more-->').map((part) => part.trim())
+  const [open, setOpen] = useState(false)
 
   // Passages keep the numbers they had in the search; people see them renumbered in order of appearance.
   const { shown, documents } = useMemo(() => {
     const known = new Map((citations ?? []).map((item) => [String(item.number), item]))
     const order = new Map()
-    for (const [, number] of content.matchAll(/\[(\d{1,3})\]/g)) {
+    for (const [, number] of `${content} ${open && extra ? extra : ''}`.matchAll(/\[(\d{1,3})\]/g)) {
       if (known.has(number) && !order.has(number)) order.set(number, order.size + 1)
     }
     const grouped = new Map()
@@ -27,7 +30,7 @@ export default function Answer({ message, active, onCite }) {
       grouped.set(item.document_id, entry)
     }
     return { shown: new Map([...order].map(([number, label]) => [number, { ...known.get(number), label }])), documents: [...grouped.values()] }
-  }, [content, citations])
+  }, [content, extra, open, citations])
 
   const components = useMemo(() => ({
     a: ({ href, children }) => {
@@ -51,8 +54,14 @@ export default function Answer({ message, active, onCite }) {
       <div className="answer-main">
         {status && <p className="answer-status" role="status"><span className="pulse" />{status}</p>}
         {content && <div className="prose"><Markdown remarkPlugins={[remarkGfm, remarkCitations]} components={components}>{content}</Markdown></div>}
+        {extra && (
+          <div className="more">
+            <button type="button" className="text-button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show less' : 'More from the document'}</button>
+            {open && <div className="prose prose-more"><Markdown remarkPlugins={[remarkGfm, remarkCitations]} components={components}>{extra}</Markdown></div>}
+          </div>
+        )}
         {error && <p className="problem" role="alert">{error}</p>}
-        {!streaming && content && <Actions message={message} />}
+        {!streaming && content && <Actions message={message} content={content} />}
       </div>
       {documents.length > 0 && (
         <ul className="notes" aria-label="Where this came from">
@@ -85,12 +94,12 @@ function Note({ item, active, onCite }) {
   )
 }
 
-function Actions({ message }) {
+function Actions({ message, content }) {
   const [copied, setCopied] = useState(false)
   const speaking = useSpeaking() === message.id
   const [choosing, setChoosing] = useState(false)
   const [rating, setRating] = useState(message.rating ?? 0)
-  const plain = message.content.replace(/\s?\[\d{1,3}\]/g, '')
+  const plain = content.replace(/\s?\[\d{1,3}\]/g, '')
 
   useEffect(() => () => hush(), [])
 
@@ -110,7 +119,7 @@ function Actions({ message }) {
       {canSpeak && (
         <span className="speak">
           <button type="button" className="icon-button" aria-label={speaking ? 'Stop reading aloud' : 'Read aloud'} title={speaking ? 'Stop reading aloud' : 'Read aloud'} aria-pressed={speaking}
-            onClick={() => speaking ? hush() : say(message.id, spoken(message.content))}><Icon name={speaking ? 'stop' : 'speak'} size={18} /></button>
+            onClick={() => speaking ? hush() : say(message.id, spoken(content))}><Icon name={speaking ? 'stop' : 'speak'} size={18} /></button>
           <button type="button" className="icon-button speak-voice" aria-label="Choose a voice" title="Choose a voice" onClick={() => setChoosing(true)}><Icon name="chevron" size={14} /></button>
         </span>
       )}

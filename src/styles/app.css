@@ -226,6 +226,8 @@ button.stop:hover .stop-title { text-decoration: underline; text-underline-offse
 /* The words are the documents' own, so they're set as reading text. */
 .prose { font-family: var(--serif); font-size: 1.0938rem; line-height: 1.68; overflow-wrap: anywhere; }
 .prose strong, .example-reply strong { font-weight: 640; background: linear-gradient(transparent 62%, var(--lichen-soft) 62%, var(--lichen-soft) 94%, transparent 94%); }
+.more { margin-top: .7rem; font-size: .9375rem; }
+.prose-more { margin-top: .7rem; padding-left: 1rem; border-left: 2px solid var(--line); font-size: 1rem; color: var(--ink-soft); }
 .answer-brief .prose > p:first-child { font-size: 1.5rem; line-height: 1.4; letter-spacing: -.01em; }
 .answer-brief .prose > p:first-child .cite { vertical-align: .25em; }
 .prose > * + * { margin-top: .85rem; }
